@@ -1,0 +1,26 @@
+name: quan_ly_thu_vien
+description: Ứng dụng quản lý thư viện - CMP177
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.5
+  sqflite: ^2.4.2
+  sqflite_common_ffi: ^2.3.6
+  path: ^1.9.1
+  intl: ^0.20.2
+  crypto: ^3.0.6
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
