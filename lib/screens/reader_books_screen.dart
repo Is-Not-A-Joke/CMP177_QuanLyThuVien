@@ -16,6 +16,8 @@ class ReaderBooksScreen extends StatefulWidget {
 class _ReaderBooksScreenState extends State<ReaderBooksScreen> {
   final _tim = TextEditingController();
   int? _theLoaiId;
+  // 0: tất cả, 1: còn sách, 2: đã hết sách.
+  int _tinhTrangKho = 0;
 
   @override
   void dispose() {
@@ -69,6 +71,29 @@ class _ReaderBooksScreenState extends State<ReaderBooksScreen> {
               );
             },
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                FilterChip(
+                  label: const Text('Mọi tình trạng'),
+                  selected: _tinhTrangKho == 0,
+                  onSelected: (_) => setState(() => _tinhTrangKho = 0),
+                ),
+                FilterChip(
+                  label: const Text('Còn sách'),
+                  selected: _tinhTrangKho == 1,
+                  onSelected: (_) => setState(() => _tinhTrangKho = 1),
+                ),
+                FilterChip(
+                  label: const Text('Đã hết'),
+                  selected: _tinhTrangKho == 2,
+                  onSelected: (_) => setState(() => _tinhTrangKho = 2),
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: FutureBuilder<List<Sach>>(
               future: state.sach(tuKhoa: _tim.text, theLoaiId: _theLoaiId),
@@ -76,8 +101,20 @@ class _ReaderBooksScreenState extends State<ReaderBooksScreen> {
                 if (!snap.hasData) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                final books = snap.data!;
-                if (books.isEmpty) return const EmptyHint('Không tìm thấy sách.');
+                final allBooks = snap.data!;
+                final books = allBooks.where((book) {
+                  if (_tinhTrangKho == 1) return book.soLuong > 0;
+                  if (_tinhTrangKho == 2) return book.soLuong <= 0;
+                  return true;
+                }).toList();
+
+                if (books.isEmpty) {
+                  return EmptyHint(
+                    allBooks.isEmpty
+                        ? 'Không tìm thấy sách phù hợp.'
+                        : 'Không có sách ở tình trạng này.',
+                  );
+                }
                 return ListView.builder(
                   itemCount: books.length,
                   itemBuilder: (context, i) {
